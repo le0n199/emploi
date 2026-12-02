@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nidal Al Oula – Emploi du temps</title>
+<style>
+:root{--bg:#f4f4f4;--card:#fff;--text:#0a0a0a;--mute:#767676;--line:#dcdcdc;--on:#fff;--shadow:0 6px 22px rgba(0,0,0,.08);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0a0a;--card:#161616;--text:#f5f5f5;--mute:#9a9a9a;--line:#2e2e2e;--on:#0a0a0a;--shadow:0 6px 22px rgba(0,0,0,.6)}}
+:root[data-theme="dark"]{--bg:#0a0a0a;--card:#161616;--text:#f5f5f5;--mute:#9a9a9a;--line:#2e2e2e;--on:#0a0a0a;--shadow:0 6px 22px rgba(0,0,0,.6)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--text);color:var(--on);display:grid;place-items:center;font-weight:800;font-size:20px;flex:none;user-select:none}
+.logo.adminLogo{cursor:pointer}
+.school{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+h1{margin:1px 0 0;font-size:15px;font-weight:600;color:var(--mute);white-space:nowrap}
+.right{display:flex;gap:6px;align-items:center;min-width:0}
+.lang{display:flex;border:1.5px solid var(--text);border-radius:999px;overflow:hidden;flex:none}
+.lang button{border:0;background:none;color:var(--text);padding:7px 9px;font-size:12px;font-weight:800;cursor:pointer}
+.lang button.on{background:var(--text);color:var(--on)}
+#who{border:1.5px solid var(--text);background:var(--card);color:var(--text);padding:7px 12px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:5px}
+.admBadge{font-size:9px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;padding:1px 5px;border-radius:999px;background:var(--text);color:var(--on)}
+.iconBtn{width:34px;height:34px;border-radius:999px;border:1.5px solid var(--text);background:var(--card);color:var(--text);display:none;place-items:center;cursor:pointer;flex:none;padding:0;position:relative}
+.iconBtn.show{display:grid}
+.iconBtn svg{width:16px;height:16px}
+.iconBtn .dot{position:absolute;top:-2px;right:-2px;width:9px;height:9px;border-radius:50%;background:var(--text);border:2px solid var(--bg);display:none}
+.iconBtn .dot.on{display:block}
+.clock{position:relative;overflow:hidden;margin:16px 0;padding:22px;border-radius:24px;background:var(--text);color:var(--on)}
+.clock:before{content:"";position:absolute;width:190px;height:190px;right:-60px;top:-70px;border-radius:50%;border:2px solid currentColor;opacity:.18}
+.clock:after{content:"";position:absolute;width:110px;height:110px;right:30px;bottom:-55px;border-radius:50%;border:2px solid currentColor;opacity:.18}
+.clock>*{position:relative}
+.hi{font-size:15px;opacity:.8}
+.time{font-size:44px;font-weight:800;letter-spacing:.01em;font-variant-numeric:tabular-nums;line-height:1.15;margin:4px 0}
+.date{font-size:15px;opacity:.85;text-transform:capitalize}
+.next{margin-top:14px;padding:11px 14px;border-radius:14px;border:1.5px solid currentColor;font-size:14px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+
+/* Live Announcements Banner */
+#annBar{display:none;flex-direction:column;gap:8px;margin-bottom:12px}
+#annBar.show{display:flex}
+.annCard{background:var(--card);border:1.5px solid var(--text);border-radius:18px;padding:12px 14px;display:flex;align-items:flex-start;gap:10px;box-shadow:var(--shadow);animation:up .3s both}
+.annPulse{width:8px;height:8px;border-radius:50%;background:var(--text);flex:none;margin-top:6px;animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.85)}}
+.annMain{flex:1;min-width:0}
+.annMeta{display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap}
+.annTag{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--text);color:var(--on)}
+.annTime{font-size:11px;color:var(--mute);font-weight:600}
+.annText{font-size:14px;font-weight:600;line-height:1.4;word-break:break-word;white-space:pre-wrap}
+.annClose{border:0;background:none;color:var(--mute);font-size:18px;line-height:1;padding:2px 5px;cursor:pointer;border-radius:8px;flex:none}
+.annClose:hover{color:var(--text);background:var(--bg)}
+.annRestore{align-self:flex-end;border:0;background:none;color:var(--mute);font-size:11.5px;font-weight:700;cursor:pointer;padding:2px 4px;text-decoration:underline}
+
+.seg{display:flex;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;color:var(--mute);padding:11px 6px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer}
+.seg button.on{background:var(--text);color:var(--on)}
+.groups{display:flex;gap:8px;margin-bottom:12px}
+.g{flex:1;border:1.5px solid var(--line);background:none;color:var(--mute);padding:9px 0;border-radius:14px;font-weight:800;cursor:pointer;font-size:14px}
+.g.on{border-color:var(--text);background:var(--card);color:var(--text)}
+.g small{display:block;font-weight:600;font-size:10px;color:var(--mute)}
+.tabs{display:flex;gap:6px;padding:2px 0 10px}
+.tab{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--mute);padding:10px 0;border-radius:14px;font-weight:700;font-size:14px;cursor:pointer}
+.tab.on{background:var(--text);color:var(--on);border-color:var(--text)}
+.tab.today:not(.on){color:var(--text);border-color:var(--text)}
+.day{font-weight:800;margin:6px 2px 10px;color:var(--mute);font-size:14px}
+.row{display:flex;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;align-items:stretch;animation:up .35s both}
+.row.dur-2{min-height:112px;padding:18px 16px;margin-bottom:12px}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.bar{width:5px;border-radius:5px;flex:none;background:var(--text)}
+.t{width:88px;flex:none;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;line-height:1.5;display:flex;flex-direction:column;justify-content:space-between}
+.row.dur-2 .t{display:flex;flex-direction:column;justify-content:space-between;line-height:1.35;padding:2px 0}
+.row.dur-2 .body{display:flex;flex-direction:column;justify-content:center}
+.s{font-weight:700;font-size:16px}
+.row.dur-2 .s{font-size:17px}
+.badge{display:inline-block;margin-top:5px;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--text);color:var(--on)}
+.badge.o{background:none;color:var(--text);border:1.5px solid var(--text)}
+.row.now{border-color:var(--text);box-shadow:0 0 0 1.5px var(--text)}
+.empty,.soon{text-align:center;padding:38px 14px;color:var(--mute);background:var(--card);border:1.5px dashed var(--line);border-radius:20px}
+.soon .big{font-size:34px;font-weight:800;color:var(--text);letter-spacing:.1em}.soon b{display:block;color:var(--text);font-size:18px;margin:6px 0}
+.note{margin-bottom:10px;padding:12px 14px;border-radius:14px;background:var(--text);color:var(--on);font-weight:700;font-size:14px}
+.filter{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.flt{border:1.5px solid var(--line);background:var(--card);color:var(--mute);padding:7px 12px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer}
+.flt.on{background:var(--text);color:var(--on);border-color:var(--text)}
+.sec{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:16px 2px 8px}
+.h{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:9px;animation:up .35s both}
+.ic{width:46px;height:50px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1.05;border:1.5px solid var(--text)}
+.ic b{font-size:18px}.ic span{font-size:10px;font-weight:700;text-transform:uppercase}
+.ic.b{background:var(--text);color:var(--on)}
+.h .m{flex:1;min-width:0}.h .n{font-weight:700;font-size:15px}.h .d{font-size:13px;color:var(--mute);margin-top:2px}
+.pill{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap;border:1.5px solid var(--line);color:var(--mute)}
+.pill.up{border-color:var(--text);color:var(--text)}.pill.go{background:var(--text);color:var(--on);border-color:var(--text)}
+.h.past{opacity:.45}
+.foot{text-align:center;color:var(--mute);font-size:12px;margin-top:18px}
+.credit{text-align:center;color:var(--mute);font-size:10.5px;letter-spacing:.06em;opacity:.65;margin-top:6px}
+
+/* Modals */
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:20px;z-index:11}
+#ov.show{display:flex}
+.modal{background:var(--card);border-radius:24px;padding:26px;width:100%;max-width:360px;text-align:center;border:1.5px solid var(--text)}
+.modal h2{margin:0 0 6px}.modal p{margin:0 0 16px;color:var(--mute);font-size:14px}
+.modal input{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font-size:16px;margin-bottom:12px}
+.modal input:focus{outline:none;border-color:var(--text)}
+.modal button{width:100%;padding:13px;border:0;border-radius:12px;background:var(--text);color:var(--on);font-size:16px;font-weight:700;cursor:pointer}
+
+.a2hs{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:11px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--text);font-size:13.5px;font-weight:700;cursor:pointer;transition:border-color .15s,background .15s}
+.a2hs:hover{border-color:var(--text)}
+.a2hs svg{width:16px;height:16px;flex:none}
+#hsOv,#annOv{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;padding:16px;z-index:10}
+#hsOv.show,#annOv.show{display:flex}
+@media (min-width:520px){#hsOv,#annOv{align-items:center}}
+.hsSheet,.annSheet{background:var(--card);border-radius:24px;padding:22px 20px;width:100%;max-width:420px;border:1.5px solid var(--text);box-shadow:var(--shadow);animation:up .25s both;max-height:88vh;overflow-y:auto}
+.hsTop{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.hsIcon{width:46px;height:46px;border-radius:13px;background:var(--text);color:var(--on);display:grid;place-items:center;font-weight:800;font-size:21px;flex:none}
+.hsTitle{font-size:17px;font-weight:800;margin:0}
+.hsSub{font-size:12.5px;color:var(--mute);margin:2px 0 0}
+.hsSteps{margin:0 0 16px;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;font-size:13.5px;line-height:1.45}
+.hsSteps li{display:flex;align-items:flex-start;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.hsNum{width:20px;height:20px;border-radius:999px;background:var(--text);color:var(--on);font-size:11.5px;font-weight:800;display:grid;place-items:center;flex:none;margin-top:1px}
+.hsBtns{display:flex;gap:8px}
+.hsBtn{flex:1;padding:11px 12px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;border:1.5px solid var(--text)}
+.hsBtn.pri{background:var(--text);color:var(--on)}
+.hsBtn.sec{background:transparent;color:var(--text)}
+.hsNote{margin:10px 0 0;font-size:11.5px;color:var(--mute);text-align:center}
+
+/* Admin Broadcast Sheet */
+.annTargets{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tChip{flex:1;min-width:74px;border:1.5px solid var(--line);background:var(--bg);color:var(--mute);padding:8px 6px;border-radius:11px;font-size:12px;font-weight:800;cursor:pointer;text-align:center}
+.tChip.on{border-color:var(--text);background:var(--text);color:var(--on)}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pChip{border:1px solid var(--line);background:var(--bg);color:var(--text);padding:5px 9px;border-radius:999px;font-size:11.5px;font-weight:600;cursor:pointer}
+.pChip:hover{border-color:var(--text)}
+.annBox{width:100%;min-height:86px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font-family:inherit;font-size:14px;resize:vertical;margin-bottom:4px}
+.annBox:focus{outline:none;border-color:var(--text)}
+.charRow{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mute);margin-bottom:12px}
+.annStatus{font-size:12px;font-weight:700;margin:8px 0 0;text-align:center;min-height:16px}
+.liveList{margin-top:16px;padding-top:14px;border-top:1.5px solid var(--line)}
+.liveListTitle{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}
+.liveItem{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px;font-size:13px}
+.liveItemBody{flex:1;min-width:0}
+.liveItemText{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.liveItemSub{font-size:11px;color:var(--mute);margin-top:2px}
+.delBtn{border:1.5px solid var(--text);background:transparent;color:var(--text);border-radius:9px;padding:5px 9px;font-size:11.5px;font-weight:800;cursor:pointer;flex:none}
+.delBtn:hover{background:var(--text);color:var(--on)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo" id="logoBtn" title="Nidal Al Oula">N</div><div><div class="school">Nidal Al Oula</div><h1 id="h1"></h1></div></div>
+    <div class="right">
+      <div class="lang"><button id="lf">FR</button><button id="le">EN</button></div>
+      <button id="who" type="button">…</button>
+      <button class="iconBtn" id="annAdminBtn" type="button" aria-label="Broadcast">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/>
+          <path d="M16 8.8a5 5 0 0 1 0 6.4"/>
+          <path d="M19 6a9 9 0 0 1 0 12"/>
+        </svg>
+        <span class="dot" id="annDot"></span>
+      </button>
+    </div>
+  </header>
+  <div class="clock">
+    <div class="hi" id="hi"></div><div class="time" id="time">--</div><div class="date" id="date"></div>
+    <div class="next" id="next"></div>
+  </div>
+  <div id="annBar" aria-live="polite"></div>
+  <div class="seg"><button id="b1" class="on"></button><button id="b2"></button></div>
+  <div id="view"></div>
+  <button class="a2hs" id="a2hsBtn" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="6" y="2.5" width="12" height="19" rx="2.5"/>
+      <line x1="12" y1="8.5" x2="12" y2="14.5"/>
+      <line x1="9" y1="11.5" x2="15" y2="11.5"/>
+    </svg>
+    <span id="a2hsTxt"></span>
+  </button>
+  <div class="foot" id="foot"></div>
+  <div class="credit">Made By Zeyad</div>
+</div>
+
+<!-- Admin Broadcast Modal (Only accessible when logged in via sarazeyad2013) -->
+<div id="annOv" role="dialog" aria-modal="true" aria-labelledby="annModalTitle">
+  <div class="annSheet">
+    <div class="hsTop">
+      <div class="hsIcon">📢</div>
+      <div>
+        <h2 class="hsTitle" id="annModalTitle"></h2>
+        <p class="hsSub" id="annModalSub"></p>
+      </div>
+    </div>
+    <div class="annTargets" id="annTargets">
+      <button type="button" class="tChip on" data-t="ALL" id="tAll"></button>
+      <button type="button" class="tChip" data-t="A" id="tA"></button>
+      <button type="button" class="tChip" data-t="B" id="tB"></button>
+      <button type="button" class="tChip" data-t="C" id="tC"></button>
+    </div>
+    <div class="presets" id="annPresets"></div>
+    <textarea class="annBox" id="annText" maxlength="220"></textarea>
+    <div class="charRow">
+      <span id="connState"></span>
+      <span id="charCount">0 / 220</span>
+    </div>
+    <div class="hsBtns">
+      <button class="hsBtn sec" id="annClose" type="button"></button>
+      <button class="hsBtn pri" id="annSend" type="button"></button>
+    </div>
+    <div class="annStatus" id="annStatus"></div>
+    <div class="liveList" id="liveListWrap" style="display:none">
+      <div class="liveListTitle" id="liveListTitle"></div>
+      <div id="liveList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Add to Home Screen Modal -->
+<div id="hsOv" role="dialog" aria-modal="true" aria-labelledby="hsTitle">
+  <div class="hsSheet">
+    <div class="hsTop">
+      <div class="hsIcon">N</div>
+      <div>
+        <h2 class="hsTitle" id="hsTitle"></h2>
+        <p class="hsSub" id="hsSub"></p>
+      </div>
+    </div>
+    <ol class="hsSteps" id="hsSteps"></ol>
+    <div class="hsBtns">
+      <button class="hsBtn sec" id="hsClose" type="button"></button>
+      <button class="hsBtn pri" id="hsInstall" type="button" style="display:none"></button>
+    </div>
+    <p class="hsNote" id="hsNote"></p>
+  </div>
+</div>
+
+<!-- Name Prompt Modal -->
+<div id="ov"><div class="modal">
+  <h2 id="mh"></h2><p id="mp"></p>
+  <input id="nm" maxlength="24" autocomplete="off">
+  <button id="ok"></button>
+</div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, collection, doc, addDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+var L={
+fr:{h1:"Emploi du temps",b1:"Emploi",b2:"Vacances",am:"Bonjour",pm:"Bon après-midi",ev:"Bonsoir",mh:"Bienvenue !",mp:"Quel est ton prénom ?",ph:"Ton prénom",ok:"Enregistrer",
+nextb:"Prochain congé : ",ongo:"En cours : ",tom:"demain",d:"J-",in:"dans ",dd:" j",sum:"Bonnes vacances d’été",grp:"Groupe ",soonS:"bientôt",availS:"disponible",
+soonT:" — bientôt disponible",soonD:"L’emploi du temps arrive très vite.",today:" · aujourd’hui",now:"EN COURS",nxt:"SUIVANT",brk:"Vacances",fer:"Jour férié",
+allF:"Tous",brkF:"Vacances scolaires",ferF:"Jours fériés",
+up:"À venir",past:"Déjà passés",over:"terminé",days:" jours",tbc:"à confirmer",noMore:"Plus de congés cette année",
+leg:"Calendrier officiel Maroc 2026–2027 (MEN & fêtes nationales/religieuses). Dates religieuses et estivales susceptibles d’ajustement officiel.",foot:"Année scolaire 2026–2027 · Maroc",loc:"fr-FR",
+dn:["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],tn:["Lun","Mar","Mer","Jeu","Ven"],
+dayOne:"1 jour restant",daysLeft:" jours restants",onBreak:"En congé",
+a2hs:"Ajouter à l’écran d’accueil",hsTitle:"Ajouter à l’écran d’accueil",hsSub:"Accès rapide depuis ton téléphone",
+hsClose:"Fermer",hsInstall:"Installer l’app",hsInstalled:"Déjà ajouté ou installé !",
+hsIos:["Ouvre le menu <b>Partager</b> (icône avec flèche vers le haut) dans Safari.","Fais défiler et appuie sur <b>Sur l’écran d’accueil</b>.","Confirme avec <b>Ajouter</b> en haut à droite."],
+hsAndroid:["Appuie sur le menu <b>⋮</b> (trois points) en haut à droite du navigateur.","Sélectionne <b>Ajouter à l’écran d’accueil</b> ou <b>Installer l’application</b>.","Appuie sur <b>Ajouter</b> pour placer l’icône sur ton téléphone."],
+hsFileNote:"Astuce : si l’option n’apparaît pas sur un fichier local (.html), ouvre la page via un lien HTTP/HTTPS ou GitHub Pages.",
+annTitle:"Diffuser une annonce",annSub:"Visible en direct par toute la classe",
+tAll:"Tous (A, B, C)",tA:"Groupe A",tB:"Groupe B",tC:"Groupe C",
+annPh:"Écris ton message pour la classe…",
+annSend:"Publier en direct",annSending:"Publication…",annSent:"Annonce publiée !",
+annEmpty:"Écris un message d’abord.",
+annLiveTitle:"Annonces actives",annDel:"Supprimer",annRestore:"Réafficher les annonces masquées",
+tagAll:"Tous",justNow:"à l’instant",minAgo:"il y a {n} min",hrAgo:"il y a {n} h",dayAgo:"il y a {n} j",
+connLive:"● En direct",connLocal:"○ Mode local",
+presets:["Prof absent demain","Devoir surveillé","Changement de salle","Pas cours cet après-midi"]},
+en:{h1:"Timetable",b1:"Timetable",b2:"Holidays",am:"Good morning",pm:"Good afternoon",ev:"Good evening",mh:"Welcome!",mp:"What’s your name?",ph:"Your name",ok:"Save",
+nextb:"Next break: ",ongo:"Now: ",tom:"tomorrow",d:"D-",in:"in ",dd:" d",sum:"Enjoy the summer",grp:"Group ",soonS:"soon",availS:"available",
+soonT:" — coming soon",soonD:"The timetable is on its way.",today:" · today",now:"NOW",nxt:"NEXT",brk:"School break",fer:"Public holiday",
+allF:"All",brkF:"School breaks",ferF:"Public holidays",
+up:"Upcoming",past:"Past",over:"over",days:" days",tbc:"to be confirmed",noMore:"No more breaks this year",
+leg:"Official Morocco 2026–2027 calendar (MEN & national/religious holidays). Lunar & summer dates are indicative until official confirmation.",foot:"School year 2026–2027 · Morocco",loc:"en-GB",
+dn:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],tn:["Mon","Tue","Wed","Thu","Fri"],
+dayOne:"1 day left",daysLeft:" days left",onBreak:"On break",
+a2hs:"Add to Home Screen",hsTitle:"Add to Home Screen",hsSub:"Quick access from your phone",
+hsClose:"Close",hsInstall:"Install app",hsInstalled:"Already added or installed!",
+hsIos:["Tap the <b>Share</b> button (square with up arrow) in Safari.","Scroll down and tap <b>Add to Home Screen</b>.","Tap <b>Add</b> in the top-right corner to place the icon."],
+hsAndroid:["Tap the <b>⋮</b> (three dots) menu in the top-right corner of your browser.","Select <b>Add to Home screen</b> or <b>Install app</b>.","Tap <b>Add</b> to put Nidal Al Oula on your phone home screen."],
+hsFileNote:"Tip: if your browser hides the option on a local .html file, open it over HTTP/HTTPS or GitHub Pages.",
+annTitle:"Broadcast Announcement",annSub:"Shown live to classmates in real time",
+tAll:"All (A, B, C)",tA:"Group A",tB:"Group B",tC:"Group C",
+annPh:"Write a message for the class…",
+annSend:"Post Live",annSending:"Posting…",annSent:"Announcement posted!",
+annEmpty:"Please type a message first.",
+annLiveTitle:"Active Announcements",annDel:"Delete",annRestore:"Show hidden announcements",
+tagAll:"All",justNow:"just now",minAgo:"{n}m ago",hrAgo:"{n}h ago",dayAgo:"{n}d ago",
+connLive:"● Live sync",connLocal:"○ Local mode",
+presets:["Teacher absent tomorrow","Exam / Test","Room change","No class this afternoon"]}};
+
+var N={
+info:["Informatique","Computer Science"],hg:["Histoire-Géographie","History & Geography"],ar:["Arabe","Arabic"],fr:["Français","French"],ma:["Mathématique","Mathematics"],
+ei:["Éducation Islamique","Islamic Education"],ps:["Éducation PS","Éducation PS"],pc:["Physique-Chimie","Physics & Chemistry"],an:["Anglais","English"],
+me:["Maths Eng","Maths (English)"],sv:["Science VT","Life & Earth Science"],ca:["Communication ang","English Communication"],ac:["Activité","Activity"]};
+
+var S={
+A:{
+1:[[8,10,"fr"],[10,11,"me"],[11,13,"pc"],[14,15,"hg"],[15,16,"info"]],
+2:[[8,10,"sv"],[10,11,"fr"],[11,13,"ar"],[14,15,"an"],[15,16,"ei"]],
+3:[[8,10,"ps"],[10,11,"pc"],[11,12,"hg"],[12,13,"ei"],[14,16,"ma"]],
+4:[[8,9,"ca"],[9,10,"fr"],[10,12,"an"],[12,13,"ma"],[14,15,"info"],[15,16,"ar"]],
+5:[[8,9,"fr"],[9,10,"ac"],[10,12,"ma"]]
+},
+B:{
+1:[[8,9,"info"],[9,10,"hg"],[10,12,"ar"],[12,13,"fr"],[14,16,"ma"]],
+2:[[8,9,"ma"],[9,10,"ei"],[10,11,"info"],[11,13,"ps"],[14,16,"pc"]],
+3:[[8,10,"an"],[10,11,"me"],[11,12,"ei"],[12,13,"fr"],[14,15,"hg"],[15,16,"ca"]],
+4:[[8,10,"sv"],[10,11,"pc"],[11,13,"fr"],[14,16,"ma"]],
+5:[[8,9,"an"],[9,10,"ac"],[10,11,"ar"],[11,12,"fr"]]
+},
+C:{
+1:[[8,10,"ar"],[10,12,"an"],[12,13,"me"],[14,15,"fr"],[15,16,"hg"]],
+2:[[8,10,"fr"],[10,11,"ei"],[11,13,"pc"],[14,16,"ma"]],
+3:[[8,9,"ei"],[9,10,"ma"],[10,11,"ca"],[11,12,"info"],[12,13,"an"],[14,16,"sv"]],
+4:[[8,9,"fr"],[9,10,"pc"],[10,11,"hg"],[11,13,"ma"],[14,16,"ps"]],
+5:[[8,9,"info"],[9,10,"ac"],[10,11,"fr"],[11,12,"ar"]]
+}};
+
+/* b = vacances scolaires, f = jour férié, 1 = date approximative */
+var H=[
+["2026-10-18","2026-10-25","1ère période intermédiaire","1st school break","b"],
+["2026-10-31","2026-10-31","Fête de l’Unité","Unity Day","f"],
+["2026-11-06","2026-11-06","Anniversaire de la Marche Verte","Green March Anniversary","f"],
+["2026-11-18","2026-11-18","Fête de l’Indépendance","Independence Day","f"],
+["2026-12-06","2026-12-13","2e période intermédiaire","2nd school break","b"],
+["2027-01-01","2027-01-01","Nouvel An grégorien","New Year’s Day","f"],
+["2027-01-11","2027-01-11","Manifeste de l’Indépendance","Independence Manifesto Day","f"],
+["2027-01-14","2027-01-14","Nouvel An amazigh","Amazigh New Year","f"],
+["2027-01-24","2027-01-31","Vacances de mi-année","Mid-year break","b"],
+["2027-03-08","2027-03-11","Aïd Al-Fitr","Eid al-Fitr","f",1],
+["2027-03-21","2027-03-28","3e période intermédiaire","3rd school break","b"],
+["2027-05-01","2027-05-01","Fête du Travail","Labour Day","f"],
+["2027-05-09","2027-05-16","4e période intermédiaire","4th school break","b"],
+["2027-05-16","2027-05-18","Aïd Al-Adha","Eid al-Adha","f",1],
+["2027-06-06","2027-06-06","Nouvel An de l’Hégire (1er Moharram)","Islamic New Year (1st Muharram)","f",1],
+["2027-06-27","2027-08-31","Grandes vacances d’été","Summer break","b",1],
+["2027-07-30","2027-07-30","Fête du Trône","Throne Day","f"],
+["2027-08-14","2027-08-14","Récupération d’Oued Eddahab","Oued Eddahab Recovery Day","f"],
+["2027-08-15","2027-08-15","Aïd Al-Mawlid Annabawi","Mawlid al-Nabi","f",1],
+["2027-08-20","2027-08-20","Révolution du Roi et du Peuple","Revolution of the King and the People","f"],
+["2027-08-21","2027-08-21","Fête de la Jeunesse","Youth Day","f"]];
+
+var $=function(i){return document.getElementById(i)};
+var ADMIN_SECRET="sarazeyad2013";
+var sel=1,name="",isAdmin=false,page=1,grp="B",hFilter="all",lastKey="",lg="fr";
+var annTarget="ALL",announcements=[],dismissedIds=[];
+var db=null,auth=null,currentUser=null,isCloudConnected=false;
+
+function T(){return L[lg]}
+function pad(n){return n<10?"0"+n:""+n}
+function pd(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function mid(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function fd(d){return d.toLocaleDateString(T().loc,{day:"numeric",month:"short"})}
+function days(a,b){return Math.round((a-b)/864e5)}
+function hn(x){return x[lg==="fr"?2:3]}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+
+function applyIdentity(rawInput){
+  var v=(rawInput||"").trim();
+  if(v.toLowerCase()===ADMIN_SECRET){
+    isAdmin=true;
+    name="Zeyad";
+  }else{
+    isAdmin=false;
+    name=v;
+  }
+}
+
+function load(){
+  var savedRaw="";
+  try{savedRaw=localStorage.getItem("nao_name")||""}catch(e){}
+  applyIdentity(savedRaw);
+  try{var g=localStorage.getItem("nao_grp");if(g==="A"||g==="B"||g==="C")grp=g}catch(e){}
+  try{var v=localStorage.getItem("nao_lang");if(v==="fr"||v==="en")lg=v;else lg=(navigator.language||"fr").slice(0,2)==="en"?"en":"fr"}catch(e){}
+  try{var d=JSON.parse(localStorage.getItem("nao_dismissed")||"[]");if(Array.isArray(d))dismissedIds=d}catch(e){}
+}
+function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+function relTime(ms){
+  var x=T();
+  if(!ms)return x.justNow;
+  var diff=Math.max(0,Math.floor((Date.now()-ms)/1000));
+  if(diff<60)return x.justNow;
+  var mins=Math.floor(diff/60);
+  if(mins<60)return x.minAgo.replace("{n}",mins);
+  var hrs=Math.floor(mins/60);
+  if(hrs<24)return x.hrAgo.replace("{n}",hrs);
+  var ds=Math.floor(hrs/24);
+  return x.dayAgo.replace("{n}",ds);
+}
+
+function statics(){
+  var t=T();document.documentElement.lang=lg;
+  $("h1").textContent=t.h1;$("b1").textContent=t.b1;$("b2").textContent=t.b2;$("foot").textContent=t.foot;
+  $("mh").textContent=t.mh;$("mp").textContent=t.mp;$("nm").placeholder=t.ph;$("ok").textContent=t.ok;
+  $("lf").className=lg==="fr"?"on":"";$("le").className=lg==="en"?"on":"";
+
+  /* Header user pill & admin-only visibility */
+  var whoBtn=$("who");
+  if(isAdmin){
+    whoBtn.innerHTML='<span>'+esc(name)+'</span><span class="admBadge">ADMIN</span>';
+  }else{
+    whoBtn.textContent=name||"…";
+  }
+  $("annAdminBtn").classList.toggle("show",isAdmin);
+  $("logoBtn").classList.toggle("adminLogo",isAdmin);
+  if(!isAdmin && $("annOv").classList.contains("show")){
+    closeAnnModal();
+  }
+
+  $("a2hsTxt").textContent=t.a2hs;$("hsClose").textContent=t.hsClose;$("hsInstall").textContent=t.hsInstall;
+  $("annModalTitle").textContent=t.annTitle;$("annModalSub").textContent=t.annSub;
+  $("tAll").textContent=t.tAll;$("tA").textContent=t.tA;$("tB").textContent=t.tB;$("tC").textContent=t.tC;
+  $("annText").placeholder=t.annPh;
+  $("annClose").textContent=t.hsClose;$("annSend").textContent=t.annSend;
+  $("liveListTitle").textContent=t.annLiveTitle;
+  $("connState").textContent=isCloudConnected?t.connLive:t.connLocal;
+  $("annPresets").innerHTML=t.presets.map(function(p){
+    return '<button type="button" class="pChip" data-p="'+esc(p)+'">'+esc(p)+'</button>';
+  }).join("");
+}
+
+function setLang(l){lg=l;save("nao_lang",l);statics();renderAnnouncements();lastKey="";tick()}
+function openAsk(){
+  $("nm").value=isAdmin?ADMIN_SECRET:name;
+  $("ov").classList.add("show");
+  setTimeout(function(){$("nm").focus();$("nm").select()},50);
+}
+function done(){
+  var raw=$("nm").value.trim();
+  if(!raw)return;
+  applyIdentity(raw);
+  save("nao_name",isAdmin?ADMIN_SECRET:name);
+  $("ov").classList.remove("show");
+  statics();
+  renderAnnouncements();
+  lastKey="";
+  tick();
+}
+
+function holNow(t){for(var i=0;i<H.length;i++){if(t>=pd(H[i][0])&&t<=pd(H[i][1]))return H[i]}return null}
+function nextHol(t){for(var i=0;i<H.length;i++){if(pd(H[i][0])>t)return H[i]}return null}
+function nextBox(t){
+  var c=holNow(t),n=nextHol(t),h="",x=T();
+  if(c)h='<span>'+x.ongo+'<b>'+hn(c)+'</b></span>';
+  else if(n){var k=days(pd(n[0]),t);h='<span>'+x.nextb+'<b>'+hn(n)+'</b></span><b>'+(k===1?x.tom:x.d+k)+'</b>'}
+  else h=x.sum;
+  $("next").innerHTML=h;
+}
+
+function tick(){
+  var d=new Date(),x=T(),hr=d.getHours(),t=mid(d);
+  var c=holNow(t),n=nextHol(t);
+  if(c)$("time").textContent=x.onBreak;
+  else if(n){var k=days(pd(n[0]),t);$("time").textContent=k===1?x.dayOne:k+x.daysLeft}
+  else $("time").textContent=x.sum;
+  $("date").textContent=d.toLocaleDateString(x.loc,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  $("hi").textContent=(hr<12?x.am:hr<18?x.pm:x.ev)+(name?", "+name:"")+(lg==="fr"?" !":"!");
+  var key=lg+page+grp+sel+hFilter+(isAdmin?"1":"0")+d.getDate()+"|"+(hr*60+d.getMinutes());
+  if(key===lastKey)return;lastKey=key;
+  nextBox(t);render(d);
+}
+
+function render(d){
+  var x=T(),o="";
+  if(page===1){
+    o+='<div class="groups">';
+    ["A","B","C"].forEach(function(g){
+      var ok=!!S[g];
+      o+='<button class="g'+(g===grp?" on":"")+'" data-g="'+g+'">'+x.grp+g+'<small>'+(ok?x.availS:x.soonS)+'</small></button>';
+    });
+    o+='</div>';
+    o+=!S[grp]?'<div class="soon"><div class="big">'+grp+'</div><b>'+x.grp+grp+x.soonT+'</b>'+x.soonD+'</div>':timetable(d);
+  }else o+=vacances(d);
+  $("view").innerHTML=o;
+}
+
+function timetable(d){
+  var x=T(),today=d.getDay(),h=d.getHours()+d.getMinutes()/60,t=mid(d),o='<div class="tabs">';
+  for(var i=1;i<=5;i++)o+='<button class="tab'+(i===sel?" on":"")+(i===today?" today":"")+'" data-d="'+i+'">'+x.tn[i-1]+'</button>';
+  o+='</div><div class="day">'+x.dn[sel]+(sel===today?x.today:"")+'</div>';
+  var c=holNow(t);
+  if(sel===today&&c)o+='<div class="note">'+(c[4]==="b"?x.brk:x.fer)+' : '+hn(c)+'</div>';
+  var nd=false,i2=0;
+  S[grp][sel].forEach(function(r){
+    var dur=r[1]-r[0],is2h=dur>=2;
+    var b="",cl=is2h?" dur-2":"";
+    if(sel===today){
+      if(h>=r[0]&&h<r[1]){b='<span class="badge">'+x.now+'</span>';cl+=" now"}
+      else if(h<r[0]&&!nd){b='<span class="badge o">'+x.nxt+'</span>';nd=true}
+    }
+    o+='<div class="row'+cl+'" style="animation-delay:'+(i2++*40)+'ms"><div class="bar"></div><div class="t"><span>'+pad(r[0])+':00</span><span>'+pad(r[1])+':00</span></div><div class="body"><div class="s">'+N[r[2]][lg==="fr"?0:1]+'</div>'+b+'</div></div>';
+  });
+  return o;
+}
+
+function vacances(d){
+  var x=T(),t=mid(d),up="",past="",i=0;
+  var fltBar='<div class="filter">'
+    +'<button class="flt'+(hFilter==="all"?" on":"")+'" data-f="all">'+x.allF+'</button>'
+    +'<button class="flt'+(hFilter==="b"?" on":"")+'" data-f="b">'+x.brkF+'</button>'
+    +'<button class="flt'+(hFilter==="f"?" on":"")+'" data-f="f">'+x.ferF+'</button>'
+    +'</div>';
+  H.forEach(function(v){
+    if(hFilter!=="all"&&v[4]!==hFilter)return;
+    var s=pd(v[0]),e=pd(v[1]),cl="",pill,len=days(e,s)+1;
+    if(e<t){pill='<span class="pill">'+x.over+'</span>';cl=" past"}
+    else if(s<=t)pill='<span class="pill go">'+x.ongo.replace(/ ?: ?$/,"").toLowerCase()+'</span>';
+    else{var k=days(s,t);pill='<span class="pill up">'+(k===1?x.tom:x.in+k+x.dd)+'</span>'}
+    var dt=(len>1?fd(s)+" → "+fd(e):fd(s))+(v[5]?" · ≈ "+x.tbc:"");
+    var mo=s.toLocaleDateString(x.loc,{month:"short"}).replace(".","");
+    var card='<div class="h'+cl+'" style="animation-delay:'+(i++*30)+'ms"><div class="ic'+(v[4]==="b"?" b":"")+'"><b>'+s.getDate()+'</b><span>'+mo+'</span></div><div class="m"><div class="n">'+hn(v)+'</div><div class="d">'+dt+(len>1?" · "+len+x.days:"")+'</div></div>'+pill+'</div>';
+    if(e<t)past+=card;else up+=card;
+  });
+  return fltBar+'<div class="sec">'+x.up+'</div>'+(up||'<div class="empty">'+x.noMore+'</div>')+'<div class="sec">'+x.past+'</div>'+past+'<div class="foot" style="text-align:left">'+x.leg+'</div>';
+}
+
+/* Announcements rendering & admin active list */
+function renderAnnouncements(){
+  var x=T();
+  var relevant=announcements.filter(function(a){
+    return !a.target || a.target==="ALL" || a.target===grp;
+  });
+  var visible=relevant.filter(function(a){
+    return dismissedIds.indexOf(a.id)===-1;
+  });
+  var hiddenCount=relevant.length-visible.length;
+
+  $("annDot").className=relevant.length>0?"dot on":"dot";
+
+  var bar=$("annBar");
+  if(visible.length===0 && hiddenCount===0){
+    bar.className="";
+    bar.innerHTML="";
+  }else{
+    bar.className="show";
+    var html=visible.map(function(a){
+      var tag=(!a.target||a.target==="ALL")?x.tagAll:(x.grp+a.target);
+      return '<div class="annCard">'
+        +'<span class="annPulse" aria-hidden="true"></span>'
+        +'<div class="annMain">'
+          +'<div class="annMeta"><span class="annTag">'+esc(tag)+'</span><span class="annTime">'+esc(relTime(a.createdAtMs))+'</span></div>'
+          +'<div class="annText">'+esc(a.text)+'</div>'
+        +'</div>'
+        +'<button type="button" class="annClose" data-dismiss="'+esc(a.id)+'" aria-label="Dismiss">×</button>'
+      +'</div>';
+    }).join("");
+    if(hiddenCount>0){
+      html+='<button type="button" class="annRestore" id="restoreAnnBtn">'+esc(x.annRestore)+' ('+hiddenCount+')</button>';
+    }
+    bar.innerHTML=html;
+  }
+
+  /* Update admin modal active list (only visible to admin) */
+  var wrap=$("liveListWrap"),list=$("liveList");
+  if(!isAdmin || announcements.length===0){
+    wrap.style.display="none";
+    list.innerHTML="";
+  }else{
+    wrap.style.display="block";
+    list.innerHTML=announcements.map(function(a){
+      var tag=(!a.target||a.target==="ALL")?x.tagAll:(x.grp+a.target);
+      return '<div class="liveItem">'
+        +'<div class="liveItemBody">'
+          +'<div class="liveItemText">'+esc(a.text)+'</div>'
+          +'<div class="liveItemSub">'+esc(tag)+' · '+esc(relTime(a.createdAtMs))+'</div>'
+        +'</div>'
+        +'<button type="button" class="delBtn" data-del="'+esc(a.id)+'">'+esc(x.annDel)+'</button>'
+      +'</div>';
+    }).join("");
+  }
+}
+
+function getCollectionRef(){
+  var appId=typeof __app_id!=="undefined"?__app_id:"nidal-al-oula-default";
+  return collection(db,"artifacts",appId,"public","data","announcements");
+}
+
+function loadLocalFallback(){
+  try{
+    var raw=JSON.parse(localStorage.getItem("nao_local_anns")||"[]");
+    if(Array.isArray(raw)){
+      announcements=raw.sort(function(a,b){return (b.createdAtMs||0)-(a.createdAtMs||0)});
+      renderAnnouncements();
+    }
+  }catch(e){}
+}
+
+function saveLocalFallback(){
+  try{localStorage.setItem("nao_local_anns",JSON.stringify(announcements))}catch(e){}
+}
+
+async function initCloud(){
+  try{
+    if(typeof __firebase_config==="undefined" || !__firebase_config){
+      loadLocalFallback();
+      statics();
+      return;
+    }
+    var cfg=typeof __firebase_config==="string"?JSON.parse(__firebase_config):__firebase_config;
+    var app=initializeApp(cfg);
+    auth=getAuth(app);
+    db=getFirestore(app);
+
+    if(typeof __initial_auth_token!=="undefined" && __initial_auth_token){
+      await signInWithCustomToken(auth,__initial_auth_token);
+    }else{
+      await signInAnonymously(auth);
+    }
+
+    onAuthStateChanged(auth,function(user){
+      currentUser=user;
+      if(!user)return;
+      isCloudConnected=true;
+      statics();
+      var colRef=getCollectionRef();
+      onSnapshot(colRef,function(snap){
+        var items=[];
+        snap.forEach(function(d){
+          var data=d.data()||{};
+          var ms=0;
+          if(data.createdAt && typeof data.createdAt.toMillis==="function")ms=data.createdAt.toMillis();
+          else if(typeof data.createdAtMs==="number")ms=data.createdAtMs;
+          items.push({
+            id:d.id,
+            text:data.text||"",
+            target:data.target||"ALL",
+            author:data.author||"Zeyad",
+            createdAtMs:ms
+          });
+        });
+        items.sort(function(a,b){return (b.createdAtMs||0)-(a.createdAtMs||0)});
+        announcements=items;
+        renderAnnouncements();
+      },function(err){
+        console.warn("Firestore snapshot error:",err);
+        isCloudConnected=false;
+        loadLocalFallback();
+        statics();
+      });
+    });
+  }catch(err){
+    console.warn("Firebase init fallback:",err);
+    isCloudConnected=false;
+    loadLocalFallback();
+    statics();
+  }
+}
+
+async function publishAnnouncement(){
+  if(!isAdmin)return;
+  var x=T();
+  var text=$("annText").value.trim();
+  var status=$("annStatus");
+  if(!text){status.textContent=x.annEmpty;return}
+
+  $("annSend").disabled=true;
+  status.textContent=x.annSending;
+
+  var payload={
+    text:text,
+    target:annTarget,
+    author:"Zeyad",
+    createdAtMs:Date.now()
+  };
+
+  try{
+    if(db && currentUser){
+      await addDoc(getCollectionRef(),{
+        text:payload.text,
+        target:payload.target,
+        author:payload.author,
+        createdAt:serverTimestamp(),
+        createdAtMs:payload.createdAtMs
+      });
+    }else{
+      payload.id="local_"+Date.now();
+      announcements.unshift(payload);
+      saveLocalFallback();
+      renderAnnouncements();
+    }
+    $("annText").value="";
+    $("charCount").textContent="0 / 220";
+    status.textContent=x.annSent;
+    setTimeout(function(){if(status.textContent===x.annSent)status.textContent=""},2500);
+  }catch(err){
+    console.error("Publish error:",err);
+    status.textContent=err && err.message ? err.message : "Error";
+  }finally{
+    $("annSend").disabled=false;
+  }
+}
+
+async function deleteAnnouncement(id){
+  if(!isAdmin)return;
+  try{
+    if(db && currentUser){
+      var appId=typeof __app_id!=="undefined"?__app_id:"nidal-al-oula-default";
+      await deleteDoc(doc(db,"artifacts",appId,"public","data","announcements",id));
+    }else{
+      announcements=announcements.filter(function(a){return a.id!==id});
+      saveLocalFallback();
+      renderAnnouncements();
+    }
+  }catch(err){
+    console.error("Delete error:",err);
+  }
+}
+
+function openAnnModal(){
+  if(!isAdmin)return;
+  $("annStatus").textContent="";
+  $("charCount").textContent=$("annText").value.length+" / 220";
+  statics();
+  renderAnnouncements();
+  $("annOv").classList.add("show");
+  setTimeout(function(){$("annText").focus()},60);
+}
+function closeAnnModal(){$("annOv").classList.remove("show")}
+
+/* Global click delegation */
+document.addEventListener("click",function(e){
+  var el=e.target;if(!el||!el.closest)return;
+  var b=el.closest(".tab");if(b){sel=+b.getAttribute("data-d");lastKey="";tick();return}
+  var g=el.closest(".g");if(g){grp=g.getAttribute("data-g");save("nao_grp",grp);renderAnnouncements();lastKey="";tick();return}
+  var f=el.closest(".flt");if(f){hFilter=f.getAttribute("data-f");lastKey="";tick();return}
+  var tc=el.closest(".tChip");if(tc && isAdmin){
+    annTarget=tc.getAttribute("data-t");
+    document.querySelectorAll(".tChip").forEach(function(c){c.classList.toggle("on",c===tc)});
+    return;
+  }
+  var pc=el.closest(".pChip");if(pc && isAdmin){
+    $("annText").value=pc.getAttribute("data-p");
+    $("charCount").textContent=$("annText").value.length+" / 220";
+    $("annText").focus();
+    return;
+  }
+  var dm=el.closest("[data-dismiss]");if(dm){
+    var id=dm.getAttribute("data-dismiss");
+    if(dismissedIds.indexOf(id)===-1){
+      dismissedIds.push(id);
+      save("nao_dismissed",JSON.stringify(dismissedIds));
+    }
+    renderAnnouncements();
+    return;
+  }
+  if(el.id==="restoreAnnBtn"){
+    dismissedIds=[];
+    save("nao_dismissed","[]");
+    renderAnnouncements();
+    return;
+  }
+  var dl=el.closest("[data-del]");if(dl && isAdmin){
+    deleteAnnouncement(dl.getAttribute("data-del"));
+  }
+});
+
+function setPage(p){page=p;$("b1").className=p===1?"on":"";$("b2").className=p===2?"on":"";lastKey="";tick()}
+$("b1").onclick=function(){setPage(1)};$("b2").onclick=function(){setPage(2)};
+$("lf").onclick=function(){setLang("fr")};$("le").onclick=function(){setLang("en")};
+$("who").onclick=openAsk;$("ok").onclick=done;
+$("nm").addEventListener("keydown",function(e){if(e.key==="Enter")done()});
+
+/* Admin modal triggers: only active when logged in via sarazeyad2013 */
+$("annAdminBtn").onclick=openAnnModal;
+$("annClose").onclick=closeAnnModal;
+$("annSend").onclick=publishAnnouncement;
+$("annOv").addEventListener("click",function(e){if(e.target===$("annOv"))closeAnnModal()});
+$("annText").addEventListener("input",function(){$("charCount").textContent=$("annText").value.length+" / 220"});
+
+var logoTaps=0,logoTimer=null;
+$("logoBtn").onclick=function(){
+  if(!isAdmin)return;
+  logoTaps++;
+  clearTimeout(logoTimer);
+  if(logoTaps>=5){logoTaps=0;openAnnModal();return}
+  logoTimer=setTimeout(function(){logoTaps=0},1200);
+};
+
+/* Add to Home Screen Sheet */
+var deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",function(e){
+  e.preventDefault();deferredPrompt=e;
+  if($("hsOv").classList.contains("show"))$("hsInstall").style.display="";
+});
+function isIos(){return /iphone|ipad|ipod/i.test(navigator.userAgent||"")}
+function openHsPrompt(){
+  var x=T(),ua=(navigator.userAgent||"").toLowerCase();
+  var steps=isIos()?x.hsIos:x.hsAndroid;
+  $("hsTitle").textContent=x.hsTitle;
+  $("hsSub").textContent=x.hsSub+(isIos()?" · iPhone / iPad":(/android/i.test(ua)?" · Android":""));
+  $("hsSteps").innerHTML=steps.map(function(s,idx){
+    return '<li><span class="hsNum">'+(idx+1)+'</span><span>'+s+'</span></li>';
+  }).join("");
+  $("hsInstall").style.display=deferredPrompt?"":"none";
+  $("hsNote").textContent=location.protocol==="file:"?x.hsFileNote:"";
+  $("hsOv").classList.add("show");
+}
+function closeHsPrompt(){$("hsOv").classList.remove("show")}
+$("a2hsBtn").onclick=openHsPrompt;
+$("hsClose").onclick=closeHsPrompt;
+$("hsOv").addEventListener("click",function(e){if(e.target===$("hsOv"))closeHsPrompt()});
+$("hsInstall").onclick=function(){
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function(){
+    deferredPrompt=null;$("hsInstall").style.display="none";
+    $("hsNote").textContent=T().hsInstalled;
+  });
+};
+
+load();statics();
+var t0=new Date().getDay();sel=(t0>=1&&t0<=5)?t0:1;
+if(!name)openAsk();
+tick();
+initCloud();
+setInterval(function(){tick();renderAnnouncements()},1000);
+</script>
+</body>
+</html>
